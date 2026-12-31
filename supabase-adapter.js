@@ -1,9 +1,8 @@
 // Blockhaven standalone backend.
-// Inside Claude the game gets three objects from the host page: a live "room" (who is online + their state),
+// The game needs three objects for multiplayer: a live "room" (who is online + their state),
 // a document "db" (the shared world) and a "user". This file provides the same three objects on top of Supabase,
 // so the game code itself runs unchanged.
 (function(){
-  if(window.claude&&typeof window.claude.use==='function')return; // running inside Claude: nothing to do
   const cfg=window.BLOCKHAVEN_CONFIG||{};
   if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey||/YOUR-/.test(cfg.supabaseUrl+cfg.supabaseAnonKey)){console.warn('Blockhaven: Supabase is not configured (see config.js). Running single-player only.');return;}
   const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{realtime:{params:{eventsPerSecond:20}}});
@@ -74,5 +73,5 @@
   const user={id:async()=>uid,me:async()=>({id:uid,name:''}),can:async()=>true,canEdit:async()=>isOwner(),
     profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:'',color:'#e07030'}]))};
 
-  window.claude={use:async n=>({db,room,user})[n]||null};
+  window.blockhavenNet={use:async n=>({db,room,user})[n]||null};
 })();

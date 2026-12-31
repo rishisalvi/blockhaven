@@ -85,7 +85,7 @@ The full list is in the game menu. In creative mode, type `/help` in chat to see
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. In the **SQL Editor**, run everything in [`supabase/setup.sql`](supabase/setup.sql). Run it again after updating from an older version; your world is kept.
-3. In the project's API settings, copy the **Project URL** and the **anon public** key. Never use the `service_role` key.
+3. Copy your **Project URL** (`https://<project-id>.supabase.co`), then go to **Settings → API Keys** and copy the **publishable** key (`sb_publishable_...`). The older `anon` key works too. Never use a secret key or the `service_role` key.
 4. Paste both into [`config.js`](config.js).
 
 ### 2. Deploy to Vercel

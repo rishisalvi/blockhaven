@@ -4383,8 +4383,8 @@ const MP={shared:false,room:null,db:null,user:null,epoch:0,t0:0,canWrite:false,c
   ring:[],seq:0,ringDirty:false,hits:[],hseq:0,hitDirty:false,chat:null,cseq:0,chatDirty:false,swingN:0,
   signRing:[],sgseq:0,signDirty:false,signUnsub:null,chestRing:[],csseq:0,chestDirty:false,chestUnsub:null,brewRing:[],bsseq:0,brewDirty:false,brewUnsub:null,dgHits:[],dgseq:0,dgDirty:false,guest:false,
   remotes:new Map(),pend:{},inflight:{},profiles:{},lastSend:0,sent:{},connected:false,chunkUnsub:null,status:''};
-function capUse(name){try{if(window.claude&&typeof window.claude.use==='function')
-  return Promise.race([window.claude.use(name),new Promise(r=>setTimeout(()=>r(null),11000))]).catch(()=>null);}catch(e){}return Promise.resolve(null);}
+function capUse(name){try{if(window.blockhavenNet&&typeof window.blockhavenNet.use==='function')
+  return Promise.race([window.blockhavenNet.use(name),new Promise(r=>setTimeout(()=>r(null),11000))]).catch(()=>null);}catch(e){}return Promise.resolve(null);}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const ekey=(x,y,z)=>x+'_'+y+'_'+z;
 const coll=(base,d)=>base+(d===1?'n':d===2?'v':'')+MP.epoch;
@@ -4767,7 +4767,7 @@ function guestFallbackRoom(room){return new Promise(res=>{let done=false;const f
   const off=room.onPeers(ch=>{for(const pr of ch.peers){if(pr.isMe||pr.sameTab)continue;const pz=pr.presence||{};if(Array.isArray(pz.sd)&&Number.isFinite(pz.sd[0])&&Number.isInteger(pz.w)){finish({seed:pz.sd[0]|0,t0:+pz.sd[1]||Date.now(),yShift:pz.sd[2]|0,epoch:pz.w});return;}}},()=>{});
   setTimeout(()=>finish(null),12000);});}
 async function initMultiplayer(){
-  if(!(window.claude&&typeof window.claude.use==='function')){MP.status='Single-player';return false;}
+  if(!(window.blockhavenNet&&typeof window.blockhavenNet.use==='function')){MP.status='Single-player';return false;}
   $('loading').textContent='Connecting to the shared world…';
   const [db,room,user]=await Promise.all([capUse('db'),capUse('room'),capUse('user')]);
   MP.user=user;

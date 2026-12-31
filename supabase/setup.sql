@@ -6,6 +6,8 @@ create table if not exists public.bh_docs(
   updated_at timestamptz not null default now(),
   primary key(world,path)
 );
+-- newer Supabase projects block the public key from new tables unless access is granted
+grant select, insert, update on public.bh_docs to anon, authenticated;
 alter table public.bh_docs enable row level security;
 drop policy if exists "bh read" on public.bh_docs;
 drop policy if exists "bh insert" on public.bh_docs;
