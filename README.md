@@ -118,4 +118,8 @@ Send them your site's address, or use **Copy link** in the game menu. They don't
 | `supabase/setup.sql` | Database setup |
 | `manifest.json`, `sw.js`, `icon.svg` | Let the game be installed as an app |
 
+## Credits
+
+Blockhaven is created and maintained by **[@rishisalvi](https://github.com/rishisalvi)**.
+
 Built with [Three.js](https://threejs.org) and [Supabase](https://supabase.com).
