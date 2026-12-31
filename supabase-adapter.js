@@ -68,7 +68,9 @@
   const ownerKey=ls('bh_owner_'+world,rid);
   const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).map(b=>b.toString(16).padStart(2,'0')).join('');
   let ownerP=null;
-  const isOwner=()=>ownerP||(ownerP=(async()=>{const h=await sha(ownerKey),ref=docRef('_bh/owner'),s=await ref.get();if(!s.exists){await ref.set({h});return true;}return s.data().h===h;})().catch(()=>false));
+  const isOwner=()=>ownerP||(ownerP=(async()=>{const h=await sha(ownerKey),ref=docRef('_bh/owner');let s=await ref.get();
+    if(!s.exists){await sb.from(T).insert({world,path:'_bh/owner',data:{h}});s=await ref.get();} // a second insert is refused, so only one browser can win
+    return s.exists&&s.data().h===h;})().catch(()=>false));
   const user={id:async()=>uid,me:async()=>({id:uid,name:''}),can:async()=>true,canEdit:async()=>isOwner(),
     profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:'',color:'#e07030'}]))};
 
