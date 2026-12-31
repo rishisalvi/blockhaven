@@ -28,7 +28,7 @@
       setPeer(payload.peer,payload.by,payload.full?(payload.d||{}):{...(old?old.presence:{}),...(payload.d||{})});})
     .on('broadcast',{event:'q'},({payload})=>{if(payload&&payload.to===peer)sendFull();})
     .on('presence',{event:'join'},({key})=>{if(key!==peer)sendFull();})
-    .on('presence',{event:'leave'},({key})=>{const p=peers.get(key);if(p){peers.delete(key);emit([],[p]);}})
+    .on('presence',{event:'leave'},({key,currentPresences})=>{if(currentPresences&&currentPresences.length)return;const p=peers.get(key);if(p){peers.delete(key);emit([],[p]);}})
     .subscribe(st=>{const ok=st==='SUBSCRIBED';if(ok!==connected){connected=ok;connL.forEach(f=>{try{f(ok);}catch(e){}});}if(ok){ch.track({by:uid});sendFull();}});
   const room={
     presence(patch){mine={...mine,...patch};Object.assign(pending,patch);if(!timer)timer=setTimeout(flush,110);return Promise.resolve();},
@@ -48,25 +48,28 @@
       if(d&&d.e&&typeof d.e==='object'&&Object.keys(d).length===1){const {data,error}=await sb.rpc('bh_merge_e',{p_world:world,p_path:path,p_patch:d.e});if(error)throw error;if(!data)throw{code:'invalid_argument'};return;}
       const r=await row(path);if(!r)throw{code:'invalid_argument'};const {error}=await sb.from(T).update({data:{...r.data,...d},updated_at:new Date().toISOString()}).eq('world',world).eq('path',path);if(error)throw error;},
     delete:async()=>{const {error}=await sb.from(T).delete().eq('world',world).eq('path',path);if(error)throw error;},
-    onSnapshot(f){const l={path,f};docL.push(l);row(path).then(r=>f(snap(path,r))).catch(e=>console.warn(e));return drop(docL,l);}};}
+    onSnapshot(f){const l={path,f,sync:()=>row(path).then(r=>{if(docL.includes(l))f(snap(path,r));}).catch(e=>console.warn(e))};docL.push(l);l.sync();return drop(docL,l);}};}
   function colRef(col){const pre=col+'/';return{
     doc:id=>docRef(pre+id),
-    get:async()=>{const {data,error}=await sb.from(T).select('path,data').eq('world',world).like('path',pre.replace(/[%_\\]/g,'\\$&')+'%');if(error)throw error;
-      return{docs:(data||[]).filter(r=>!r.path.slice(pre.length).includes('/')).map(r=>({id:r.path.slice(pre.length),data:()=>r.data}))};},
-    onSnapshot(f){const l={col,f};colL.push(l);this.get().then(s=>f({docChanges:()=>s.docs.map(d=>({type:'added',doc:d}))})).catch(e=>console.warn(e));return drop(colL,l);}};}
+    get:async()=>{const all=[]; // Supabase returns at most 1000 rows per request
+      for(;;){const {data,error}=await sb.from(T).select('path,data').eq('world',world).like('path',pre.replace(/[%_\\]/g,'\\$&')+'%').order('path').range(all.length,all.length+999);if(error)throw error;
+        if(!data||!data.length)break;all.push(...data);}
+      return{docs:all.filter(r=>!r.path.slice(pre.length).includes('/')).map(r=>({id:r.path.slice(pre.length),data:()=>r.data}))};},
+    onSnapshot(f){const l={col,f,sync:()=>this.get().then(s=>{if(colL.includes(l))f({docChanges:()=>s.docs.map(d=>({type:'added',doc:d}))});}).catch(e=>console.warn(e))};colL.push(l);l.sync();return drop(colL,l);}};}
   sb.channel('bh-db-'+world).on('postgres_changes',{event:'*',schema:'public',table:T,filter:'world=eq.'+world},pl=>{
     const r=pl.new&&pl.new.path?pl.new:pl.old;if(!r||!r.path)return;const del=pl.eventType==='DELETE',i=r.path.lastIndexOf('/'),col=r.path.slice(0,i),id=r.path.slice(i+1);
     for(const l of colL.slice())if(l.col===col)l.f({docChanges:()=>[{type:del?'removed':pl.eventType==='INSERT'?'added':'modified',doc:{id,data:()=>r.data}}]});
-    for(const l of docL.slice())if(l.path===r.path)l.f(snap(r.path,del?null:r));}).subscribe();
+    for(const l of docL.slice())if(l.path===r.path)l.f(snap(r.path,del?null:r));})
+    .subscribe(st=>{if(st==='SUBSCRIBED')for(const l of [...colL,...docL])l.sync();}); // catch up on anything missed while disconnected
   const db={doc:docRef,collection:colRef};
 
   // ---------------- user ----------------
-  // The first browser to open a world becomes its owner (a secret is kept in that browser's storage).
+  // Everyone can build and save. The first browser to open a world becomes its owner and may reset it (a secret is kept in that browser's storage).
   const ownerKey=ls('bh_owner_'+world,rid);
   const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).map(b=>b.toString(16).padStart(2,'0')).join('');
   let ownerP=null;
   const isOwner=()=>ownerP||(ownerP=(async()=>{const h=await sha(ownerKey),ref=docRef('_bh/owner'),s=await ref.get();if(!s.exists){await ref.set({h});return true;}return s.data().h===h;})().catch(()=>false));
-  const user={id:async()=>uid,me:async()=>({id:uid,name:''}),can:async()=>isOwner(),canEdit:async()=>true,
+  const user={id:async()=>uid,me:async()=>({id:uid,name:''}),can:async()=>true,canEdit:async()=>isOwner(),
     profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:'',color:'#e07030'}]))};
 
   window.claude={use:async n=>({db,room,user})[n]||null};
