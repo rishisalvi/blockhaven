@@ -108,7 +108,7 @@ Hostile creatures hit harder on higher difficulties.
 
 ### PvP
 
-- PvP is a personal setting in the game menu and is off by default. Other players' attacks only hurt you while yours is on and you are in survival mode.
+- PvP is a personal setting in the game menu and is off by default. Both players need it on, and only players in survival mode can be hurt.
 - Melee weapons, arrows, thrown tridents, fireworks and explosions all work against players.
 - A single hit is capped at 12 damage before armor, so nobody can be defeated in one blow from full health.
 

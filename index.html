@@ -3587,7 +3587,7 @@ function updateArrows(dt){
           const dmg=a.dmg*(a.crit?1+Math.random()*.5:1);if(m.def.boat){m.hp=0;}else if(hurtMob(m,dmg,{x:a.x-a.vx,z:a.z-a.vz,byP:true},.7)){if(a.flame)m.fireT=Math.max(m.fireT||0,5);if(a.crit)critFx(a.x,a.y,a.z);else snd('hit');}
           if(a.trident){if(a.item&&a.item.e&&a.item.e.ch&&thunder&&skyAt(Math.floor(m.x),Math.floor(m.y+m.h),Math.floor(m.z))>=15)lightning(m.x,m.y,m.z);a.hitOnce=true;a.vx*=-.1;a.vz*=-.1;a.vy=2;}else gone=true;break;}}
         if(!gone&&MP.shared)for(const r of MP.remotes.values()){if(!r.g.visible)continue;if(Math.abs(a.x-r.x)<.4&&Math.abs(a.z-r.z)<.4&&a.y>r.y&&a.y<r.y+1.8){
-          const pv=r.pz&&Array.isArray(r.pz.s)&&r.pz.s[5]===1&&r.pz.s[4]!==1;if(pv){const l=Math.hypot(a.vx,a.vz)||1;MP.hits.push([++MP.hseq,r.peer,Math.round(clamp(a.dmg,0,12)*10)/10,Math.round(a.vx/l*100)/100,Math.round(a.vz/l*100)/100]);if(MP.hits.length>8)MP.hits.shift();MP.hitDirty=true;r.flash=.3;snd('hit');}
+          if(pvpOf(r)){const l=Math.hypot(a.vx,a.vz)||1;MP.hits.push([++MP.hseq,r.peer,Math.round(clamp(a.dmg,0,12)*10)/10,Math.round(a.vx/l*100)/100,Math.round(a.vz/l*100)/100]);if(MP.hits.length>8)MP.hits.shift();MP.hitDirty=true;r.flash=.3;snd('hit');}
           gone=true;break;}}}
       if(a.crit&&!gone)burst(a.x,a.y,a.z,[255,240,170],1,.3,.05,.3);if(a.flame&&!gone)burst(a.x,a.y,a.z,[255,140,40],1,.3,.06,.3);
       if(a.rocket&&!gone)burst(a.x,a.y,a.z,[255,210,90],1,.3,.07,.3);
@@ -3719,6 +3719,7 @@ function updateRockets(dt){
 function deflectFireballs(){for(const p of projs)if(p.fb&&!p.back){const dx=p.x-eyePos.x,dy=p.y-eyePos.y,dz=p.z-eyePos.z,d=Math.hypot(dx,dy,dz);if(d<4&&(dx*lookDir.x+dy*lookDir.y+dz*lookDir.z)/d>.7){const sp=Math.hypot(p.vx,p.vy,p.vz)*1.1;p.vx=lookDir.x*sp;p.vy=lookDir.y*sp;p.vz=lookDir.z*sp;p.back=true;snd('crit');return true;}}return false;}
 function maceSmash(hs,x,y,z){if(!hs||hs.id!==MACE||P.ground||P.fallTop==null)return 0;const fd=P.fallTop-P.y;if(fd<1.5)return 0;P.fallTop=null;P.vy=7.5;burst(x,y+.2,z,[220,220,230],24,6,.14,.7);snd('boom');const bonus=Math.min(40,fd*2.5);for(const o of mobs){if(o.def.boat||o.def.crystal)continue;const dd=Math.hypot(o.x-x,o.z-z);if(dd>.7&&dd<3.6&&Math.abs(o.y-y)<3)hurtMob(o,bonus*.3,{x,z,byP:true},1.5);}for(let a=0;a<12;a++)burst(x+Math.cos(a*.524)*2,y+.15,z+Math.sin(a*.524)*2,[190,180,160],3,2.5,.12,.5);return bonus;}
 const pvpOf=r=>SET.pvp&&r.pz&&Array.isArray(r.pz.s)&&r.pz.s[5]===1&&r.pz.s[4]!==1;
+const noPvp=r=>SET.pvp?nameOf(r)+' has PvP turned off.':'Turn on PvP in the game menu to fight other players.';
 function pvpHit(r,dmg,fx,fz){const l=Math.hypot(r.x-fx,r.z-fz)||1;MP.hits.push([++MP.hseq,r.peer,Math.round(clamp(dmg,0,12)*10)/10,Math.round((r.x-fx)/l*100)/100,Math.round((r.z-fz)/l*100)/100]);if(MP.hits.length>8)MP.hits.shift();MP.hitDirty=true;r.flash=.3;}
 function windBurst(x,y,z){burst(x,y,z,[230,244,255],40,7,.12,.6);snd('shoot');const d=Math.hypot(P.x-x,P.y+.6-y,P.z-z);
   if(d<4.5&&!P.dead){const k=1-d/5.5,l=Math.hypot(P.x-x,P.z-z)||1;P.vy=Math.max(P.vy,11*k);P.vx+=(P.x-x)/l*7*k*(d>.6?1:0);P.vz+=(P.z-z)/l*7*k*(d>.6?1:0);P.kbT=.4;P.fallTop=null;P.ground=false;}
@@ -3740,7 +3741,7 @@ function spearThrust(){const hs=inv[sel],t=toolOf(hs),ch=Math.min(1,attackT/t.cd
   for(const m of mobs){if(m.def.boat||P.riding===m)continue;test(m.x,m.y+m.h*.5,m.z,Math.max(m.hw,m.h*.35),m,false);}
   if(MP.shared)for(const r of MP.remotes.values())if(r.g&&r.g.visible)test(r.x,r.y+.9,r.z,.45,r,true);
   hits.sort((a,b)=>a[0]-b[0]);let dmg=t.dmg*(.2+.8*ch*ch)+(enchLv(hs,'sh')?(.5*enchLv(hs,'sh')+.5)*ch:0)+effLv(3)*3*ch;if(P.sprint)dmg*=1.5;let n=0;
-  for(const [al,obj,isR] of hits.slice(0,2)){const k=n?.6:1;if(isR){if(pvpOf(obj)){pvpHit(obj,dmg*k,P.x,P.z);n++;}else if(!n)toast(nameOf(obj)+' has PvP turned off.',1.5);}
+  for(const [al,obj,isR] of hits.slice(0,2)){const k=n?.6:1;if(isR){if(pvpOf(obj)){pvpHit(obj,dmg*k,P.x,P.z);n++;}else if(!n)toast(noPvp(obj),1.5);}
     else if(hurtMob(obj,dmg*k,P,P.sprint?1.8:1.3)){n++;burst(obj.x,obj.y+obj.h*.6,obj.z,[160,20,20],4,2,.08,.4);}}
   burst(o.x+d.x*2.6,o.y+d.y*2.6-.15,o.z+d.z*2.6,[220,224,232],3,1.2,.05,.25);if(n){snd('hit');useTool(1);P.exh+=.1;if(P.sprint)P.sprint=false;}}
 // sparks fly out from the point facing you; strong hits nudge the camera and draw a slash
@@ -4652,8 +4653,7 @@ function removeRemote(r){if(r.ghosts)for(const m of r.ghosts.values()){const i=m
 function raycastRemotes(o,d,max){let best=null;for(const r of MP.remotes.values()){if(!r.g.visible)continue;const t=rayBox(o,d,r.x-r.hw,r.y,r.z-r.hw,r.x+r.hw,r.y+r.h,r.z+r.hw);if(t!=null&&t<=max&&(!best||t<best.t))best={r,t};}return best;}
 function attackRemote(r){
   const t=toolOf(inv[sel]);const cd=t?t.cd:.25;const ch=Math.min(1,attackT/cd);attackT=0;
-  const pvpOn=r.pz&&Array.isArray(r.pz.s)&&r.pz.s[5]===1&&r.pz.s[4]!==1;
-  if(!pvpOn){toast(nameOf(r)+' has PvP turned off.',1.5);return;}
+  if(!pvpOf(r)){toast(noPvp(r),1.5);return;}
   let dmg=(t?t.dmg:1)*(.2+.8*ch*ch)+(enchLv(inv[sel],'sh')?(.5*enchLv(inv[sel],'sh')+.5)*ch:0);if(canCrit(ch)){dmg*=1.5;critFx(r.x,r.y+1.3,r.z);}else snd('hit');
   if(inv[sel]&&inv[sel].id===SPEAR&&P.sprint)dmg*=1.5;dmg+=maceSmash(inv[sel],r.x,r.y,r.z);
   const dx=r.x-P.x,dz=r.z-P.z,l=Math.hypot(dx,dz)||1;

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Melee weapons, arrows and thrown tridents now hurt other players only when both players have PvP on.
+
 ## 1.1.0
 
 ### Fixed
