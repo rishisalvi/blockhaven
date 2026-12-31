@@ -17,6 +17,9 @@
 <p align="center">
   <a href="#run-it-locally">Play</a> ·
   <a href="#gallery">Gallery</a> ·
+  <a href="#by-the-numbers">Stats</a> ·
+  <a href="#combat">Combat</a> ·
+  <a href="#objectives">Objectives</a> ·
   <a href="#controls">Controls</a> ·
   <a href="#host-it-with-multiplayer">Host it</a> ·
   <a href="CHANGELOG.md">Changelog</a>
@@ -26,13 +29,13 @@
 
 ## Features
 
-- 🌍 **A large world to explore:** 10,000 × 10,000 blocks, from cherry groves and mangrove swamps to badlands and ice spikes.
-- 🔥 **Three realms:** the Overworld, fiery Avernus, and the Void, home of the dragon Orcus.
-- ⚔️ **Survival and creative modes:** mine, craft, smelt, enchant, brew and trade, or fly and build freely.
-- 👥 **Multiplayer:** shared building, chests, signs and chat, with optional PvP.
-- 💥 **Living effects:** flowing lava and water, flickering fire, swirling portals, drifting cloud shadows and layered explosions.
-- 🎨 **Custom characters:** eight preset skins, plus your own colors, hair, hats and outfits.
-- 📱 **Desktop and touch controls:** keys can be rebound, and on-screen controls appear on touch devices.
+- **A large world to explore:** 10,000 × 10,000 blocks, from cherry groves and mangrove swamps to badlands and ice spikes.
+- **Three realms:** the Overworld, fiery Avernus, and the Void, home of the dragon Orcus.
+- **Survival and creative modes:** mine, craft, smelt, enchant, brew and trade, or fly and build freely.
+- **Multiplayer:** shared building, chests, signs and chat, with optional PvP.
+- **Living effects:** flowing lava and water, flickering fire, swirling portals, drifting cloud shadows and layered explosions.
+- **Custom characters:** eight preset skins, plus your own colors, hair, hats and outfits.
+- **Desktop and touch controls:** keys can be rebound, and on-screen controls appear on touch devices.
 
 ## Gallery
 
@@ -44,6 +47,85 @@
 | ![A Void Crystal exploding in front of a portal](docs/images/action.gif) **Void Crystal explosion** | ![The creative inventory](docs/images/creative.jpg) **Creative inventory** |
 
 All images were captured in the game.
+
+## By the numbers
+
+| | |
+| --- | --- |
+| **World** | 10,000 × 10,000 blocks, 128 high |
+| **Realms** | 3 |
+| **Biomes** | 30: 23 in the Overworld, 5 in Avernus, 2 in the Void |
+| **Blocks** | 226 in the creative menu, including variants |
+| **Items** | 164 in the creative menu, including potions and spawn eggs |
+| **Recipes** | 212 crafting recipes and 20 smeltable materials |
+| **Creatures** | 35: 15 peaceful and 20 hostile, including 4 bosses |
+| **Enchantments** | 9 |
+| **Potion effects** | 9 brewable, most with long and stronger versions |
+| **Villager professions** | 6: Farmer, Smith, Scribe, Cleric, Fletcher and Butcher |
+| **Difficulties** | 4: Peaceful, Easy, Normal and Hard |
+
+## Combat
+
+### Weapons
+
+Damage is for a fully charged hit without enchantments. Players have 20 health.
+
+| Weapon | Damage | Recharge | Special |
+| --- | :---: | :---: | --- |
+| Sword (wood / stone / iron / diamond) | 4 / 5 / 6 / 7 | 0.63 s | Fastest melee weapon |
+| Axe (wood / stone / iron / diamond) | 7 / 9 / 9 / 9 | 1.1 s | Heavy hits |
+| Spear | 6 | 0.9 s | Longer reach, and 1.5× damage while sprinting |
+| Mace | 6 | 1.6 s | Falling onto a target adds up to 40 damage |
+| Trident | 9 | 1.1 s | Can be thrown for 8 damage |
+| Bow | 6 | Hold to draw | Power and Flame enchantments |
+| Crossbow | 9 | Load first | Also fires explosive fireworks |
+
+Hitting too early does much less damage. A charged melee hit while falling is a critical for 1.5× damage. You can also fight with wind charges, TNT and Void Crystals.
+
+### Armor and defense
+
+| Set | Armor points | Damage blocked |
+| --- | :---: | :---: |
+| Woolen | 7 | 28% |
+| Golden | 11 | 44% |
+| Iron | 15 | 60% |
+| Diamond | 20 | 80% |
+
+A raised shield blocks attacks from the front, and a well-timed swing sends fireballs back.
+
+**Enchantments:** Sharpness V, Fire Touch II, Efficiency V, Protection IV, Power V, Flame I, Loyalty III, Channeling I and Unbreaking III.
+
+### PvE: bosses
+
+| Boss | Health | Where |
+| --- | :---: | --- |
+| Elder Guardian | 80 | Ocean monuments |
+| Mors, the Hollow King | 150 | Summoned by players |
+| Orcus, the Void Dragon | 200 | The Void |
+| The Blind Sentinel | 500 | Ancient cities, if you make too much noise |
+
+Hostile creatures hit harder on higher difficulties.
+
+### PvP
+
+- PvP is a personal setting in the game menu and is off by default. Other players' attacks only hurt you while yours is on and you are in survival mode.
+- Melee weapons, arrows, thrown tridents, fireworks and explosions all work against players.
+- A single hit is capped at 12 damage before armor, so nobody can be defeated in one blow from full health.
+
+## Objectives
+
+There is no fixed quest line. These are the main goals, roughly in order:
+
+1. **Settle in.** Gather, craft, build a shelter and work up to iron and diamond gear.
+2. **Enter Avernus.** Build an obsidian portal and light it with flint and steel.
+3. **Find the Void Shrine.** Craft Eyes of the Void from Ignis Powder and Lemure Pearls. Use one to point the way to the nearest shrine.
+4. **Open the Void Portal.** Fill all 12 frames with eyes.
+5. **Defeat Orcus.** Destroy the Void Crystals that heal the dragon, then finish the fight. Winning earns the Dragon Egg and opens the way to the Outer Isles.
+6. **Claim the Wings of Mercury.** Search the sky ships at Void cities for wings that let you glide.
+7. **Summon and defeat Mors.** Collect three Skulls of Mors from Blighted Legionaries in Avernus fortresses and place them on a T of soul sand.
+8. **Raise a beacon.** Craft it with the Star of Mors that Mors drops, then choose one of five effects.
+
+**Side goals:** loot ancient cities without waking the Blind Sentinel, clear an ocean monument, trade with villagers, and explore temples, shipwrecks, dungeons and ruins.
 
 ## Run it locally
 
