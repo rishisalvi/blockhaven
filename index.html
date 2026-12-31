@@ -134,7 +134,7 @@ td:first-child{color:#e8d27a;text-align:right;white-space:nowrap}
   <div id="menuBtns" style="display:none">
     <div id="netStatus"></div>
     <button id="play" class="wide">Play</button>
-    <div class="row2"><a id="openWin" href="https://claude.ai/artifact/DiQTo4fdZVbLgEE69aVKNm" target="_blank" rel="noopener" style="flex:1;display:flex"><button style="flex:1" tabindex="-1">Open in its own window</button></a><button id="fsBtn">Fullscreen</button></div>
+    <div class="row2"><a id="openWin" href="./" target="_blank" rel="noopener" style="flex:1;display:flex"><button style="flex:1" tabindex="-1">Open in its own window</button></a><button id="fsBtn">Fullscreen</button></div>
     <div class="row2"><button id="modeBtn"></button><button id="diffBtn"></button></div>
     <div class="settings">
       <label>Sensitivity <input type="range" id="sSens" min="0.2" max="3" step="0.05"><span id="vSens"></span></label>
@@ -163,7 +163,7 @@ td:first-child{color:#e8d27a;text-align:right;white-space:nowrap}
     <div id="inviteBox" style="display:none;margin:8px 0;padding:8px 10px;background:#0004;text-align:left;font-size:12px;color:#ccc">
       <b style="color:#e8d27a">Invite friends</b>
       <div style="display:flex;gap:6px;margin-top:6px"><input id="linkTxt" readonly style="flex:1;font:inherit;font-size:12px;background:#111;color:#fff;border:1px solid #555;padding:4px 6px"><button id="copyLink" style="margin:0">Copy link</button></div>
-      <div style="color:#888;margin-top:5px">Friends need a claude.ai account, and the page owner has to add them in the Share menu on claude.ai before they can join.</div>
+      <div style="color:#888;margin-top:5px">Anyone with this link can join this world. No account needed.</div>
     </div>
     <button id="newworld" class="wide">New world</button>
     <div id="resetBox" style="display:none;margin:4px 0;padding:8px 10px;background:#3a1a1a;text-align:left;font-size:12px;color:#fcc">
@@ -4130,7 +4130,8 @@ window.addEventListener('keydown',e=>{if(!capturing)return;e.preventDefault();e.
   if(e.code!=='Escape'){const old=KB[capturing];for(const a in KB)if(a!==capturing&&KB[a]===e.code)KB[a]=old;KB[capturing]=e.code;SET.keys=Object.assign({},KB);saveSet();}
   capturing=null;buildKeyList();},true);
 $('keyReset').onclick=()=>{Object.assign(KB,KDEF);SET.keys=null;saveSet();buildKeyList();};
-const INVITE_URL='https://claude.ai/artifact/DiQTo4fdZVbLgEE69aVKNm';
+const INVITE_URL=location.href.split('#')[0]; // keeps ?world= so friends land in the same world
+$('openWin').href=INVITE_URL;
 const RESET_HASH='0e5c2b2c630418b4947fb152f2c48156c6f9bb491c5abba696901a66581f797e';
 $('linkTxt').value=INVITE_URL;
 $('linkTxt').addEventListener('focus',e=>e.target.select());
@@ -4660,7 +4661,7 @@ async function initMultiplayer(){
     const m=await guestFallbackRoom(room);
     if(!m){MP.status='Single-player (no signed-in player is online to host the shared world right now)';return false;}
     MP.guest=true;MP.canWrite=false;MP.yShift=m.yShift;seed=m.seed;MP.t0=m.t0;MP.epoch=m.epoch;edits={};fdir={};furnaces={};MP.room=room;MP.shared=true;MP.myName='Guest';return true;}
-  if(!db||!room){MP.status='Single-player (open this page while signed in to claude.ai to play together)';return false;}
+  if(!db||!room){MP.status='Single-player (multiplayer is not connected)';return false;}
   try{
     if(user){MP.myId=await user.id();const me=await user.me();MP.myName=me.name||'';const cw=await user.can('data.write');MP.canWrite=cw!==false;MP.canAdmin=await user.canEdit();}
     else MP.canWrite=true;
